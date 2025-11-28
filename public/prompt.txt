@@ -1,0 +1,2 @@
+我在用 Quasar + Vue 做前端。幫我做個頁面，呈現從 firebase/firestore collection 抓出來的資料。firestore 抓出來的 document
+ 有下面的欄位： audited,  difference, inventory, item, upc. 兩個按鈕，放在合適，方便的地方， 一個 “載入盤點資料“， 一個 ”盤點過帳“
