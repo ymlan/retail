@@ -130,7 +130,7 @@ async printN3C(n3c) {
 async printInvoice2(inv,txid = null) {
 
   let html = `<div>${inv}</div>`;
-  html += `<p style="font-size: 22px">如有退換貨，請憑此發票辦理<br/>交易序號：${ticket.txid}</p>`
+  html += `<p style="font-size: 22px">如有退換貨，請憑此發票辦理<br/>交易序號：${txid || ''}</p>`
   console.log("printer.Invoice2: ", txid);
   if(txid) {
       const qr = await QRCode.toDataURL(String(txid),{
@@ -242,51 +242,51 @@ async printInvoice2(inv,txid = null) {
     }
   },
 
-  printKitchen(ticket){
+  async printLabel(label,qty) {
 
-    let html = '<div style="font-weight:bold">';
-    html +=  `<div class="center f24">明細單</div><p/>`;
-    html += `<div class='f24'>序號：${ticket.seq}</div>`;
-    if(ticket.table) {
-      html += `<div class='f24'>桌號：${ticket.table}</div>`;
-    }
-    if("phone" in ticket){
-			html += `<div class="f24">${ticket.phone}</div>`;
-		}
-    // html += 時間戳，用 dayjs() 來
-    html += '<table style="width:98%; font-size:36px;font-weight:bold;">';
-    ticket.orderContent.forEach(item => {
-      if(item.kprinted)return;
-      if(item.category == 'payment' || item.printed) return;
-        let modistr = "";
-        if("modifiers" in item && item.modifiers.length > 0){
-          item.modifiers.forEach(mod => {
-            modistr += mod.item + " " ;
-          });
-        }
-      html += `<tr><td style="width:20%">${item.qty}X</td><td style="font-size:28px;font-weight:bold"> ${item.item}${modistr != "" ? '<br/>'+ modistr : modistr}</td></tr>`
-        item.kprinted = true;
-    })
+    // upc, item, price, qty
+    console.log("label.upc",label.upc)
+    const qr = await QRCode.toDataURL(label.upc,{
+      version: 5,
+      width: 140,
+      height: 140,
+    });
 
-    html += '</table></div>'
-    // below is do printing
+    const c39 = code39(label.upc);
+    let html = '<div style="width:320px;font-size:22px;font-weight:bold">'
+    html += "<table style='padding:8px'>"
+    html += `<tr><td style="width:76%">&nbsp;&nbsp;${label.item}</td><td>
+     $ ${label.price}</td></tr>
+    <tr><th colspan="2"><img src="${c39}" width="87%" /></th></tr>
+    <tr><th colspan="2">** ${label.upc} **</th></tr>
+    </table></div>`
+
+    //console.log(html)
+    let dom = document.getElementById("mylabel")
+    dom.innerHTML = html;
+
     let job = {
-      printer: "kitchen",
-      ip: window.prtcfg.kitchenport*1 == 99999 ? window.btused : window.prtcfg.kitchenip,
-      port: window.prtcfg.kitchenport,
+      printer: "label",
+      islabel: true,
+      qty: label.qty,
+      ip: window.prtcfg?.ticketip || '0,0,0,0', //window.prtcfg.ticketport*1 == 99999 ? window.btused : window.prtcfg.ticketip,
+      port:window.prtcfg?.ticketport * 1 || 0,
       dataUrl: html
     }
+    console.log("printer printlabel",job)
     this.printJob(job);
-  },
+	},
 
   printJob(job){
 
-
     window.pqueue.push(job);
     //window.pqueue.push(job);
-    if(window.pqueue.length == 1){
-      pqueueHandler();
+    if(job.port == 99999) {
+      job.ip == window.btused || "00:11:22:33:44:55"
     }
+    //if(window.pqueue.length == 1){
+      pqueueHandler();
+    //}
     //pqueueHandler();
   }
 }

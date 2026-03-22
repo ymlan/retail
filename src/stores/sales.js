@@ -42,15 +42,17 @@ export const saleStore = defineStore('saleStore', {
       //
       // const oldDisc = this.cart.findIndex(o => o.category == "discount");
       // if(oldDisc != -1) this.cart.splice(oldDisc,1);
+      console.log(item)
       const iid = makeid();
       const idx = this.cart.findIndex(o => o.sku == item.upc);
       if(idx != -1 && !("modifiers" in this.cart[idx])) {
-        this.cart[idx].qty += theQty;
-        this.cart[idx].price += item.price;
+        this.cart[idx].qty += theQty * this.mode;
+        this.cart[idx].price += item.price * this.mode;
       } else {
         this.showMenu[iid] = false;
-        this.cart.unshift({item:`${item.item}`,qty:theQty,price:item.price * theQty,
-          iid:iid,sku:item.upc,cost:item.cost,category:item.category || "general"});
+
+        this.cart.unshift({item:`${item.item}`,qty:theQty * this.mode,price:item.price * theQty * this.mode,
+          iid:iid,sku:item.upc,cost:item.cost,category:item.category || "general",supplier:item.supplier || 'Unknown',inventory: item.inventory || ''});
       }
     },
     removeItem(iid){

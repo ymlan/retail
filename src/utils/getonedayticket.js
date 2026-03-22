@@ -18,7 +18,7 @@ export default async function getonedayticket(d) { // d 就是日期的數字
         ...doc.data()
       });
     });
-
+console.log("docsArray", docsArray.length);
     return docsArray;
   } catch (error) {
     console.error('Error fetching documents:', error);

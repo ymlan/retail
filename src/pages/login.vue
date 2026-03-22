@@ -51,7 +51,7 @@
           </q-card-actions>
 
           <q-card-section class="text-center">
-            <div>build 110</div>
+            <div>build 147</div>
           </q-card-section>
         </q-card>
       </div>
@@ -104,7 +104,7 @@ const login = () => {
           const accRef = doc(window.firestore, `accounts/B${window.store}`);
           getDoc(accRef).then(async (doc) => {
             const data = doc.data();
-            console.log(data);
+            //console.log(data);
 
             window.fanyu = data.fanyu;
             window.card = data.card;
@@ -112,7 +112,15 @@ const login = () => {
             window.storename = data.storename;
             localStorage.setItem('userid',userid.value);
             localStorage.setItem('store', store.value);
-            router.push('/pos')
+            const portrait = window.matchMedia("(orientation: portrait)").matches;
+            console.log("calling btStart");
+            if(window.NATIVE)window.NATIVE.btStart();
+            if(portrait){
+              router.push("/config/stockaudit");
+            } else {
+              router.push("/pos");
+            }
+            //router.push('/pos')
                 // load tktbox
           })
         // 成功後可導向主頁

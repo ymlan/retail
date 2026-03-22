@@ -1,9 +1,10 @@
+import { doc, updateDoc } from 'firebase/firestore'
 import date from "./date";
 import txFinish from "./txfinish";
 
-export default function reverseTicket(tkt) {
-  let tktRef = window.fdb.doc(`tickets/${window.store}/D${tkt.d}/TX${tkt.txid}`);
-  tktRef.update({"voided": true,"status":-1});
+export default async function reverseTicket(tkt) {
+  const tktRef = doc(window.firestore, `tickets/${window.store}/D${tkt.d}/TX${tkt.txid}`)
+  await updateDoc(tktRef, { voided: true, status: -1 })
   let revTkt = {...tkt};
   revTkt.txid = "R" + tkt.txid;
   revTkt.d = date.getDN();
@@ -16,6 +17,7 @@ export default function reverseTicket(tkt) {
       });
     }
   });
+  revTkt.saleAmt *= -1;
   revTkt.reversed = true;
   window.ticket = revTkt;
   txFinish(revTkt);

@@ -48,6 +48,10 @@
             {{ props.row.price + (props.row.modifiers?.length > 0 ? props.row.modifiers[0].price : 0) }}
           </q-td>
 
+          <q-td key="inventory" :props="props" style="font-size:1.2em;font-weight:bold;color:#f28f28">
+            {{ props.row.inventory }}
+          </q-td>
+
           <q-td key="delete" :props="props" class="text-right">
             <q-btn
               dense
@@ -76,9 +80,10 @@ const {cart,showMenu} = storeToRefs(store);
 
 // 記得要 import store 相關的東西
 const columns = [
-        { name: 'item', label: '品項', align: 'left', field: 'name', style: 'max-width: 65%' },
+        { name: 'item', label: '品項', align: 'left', field: 'name', style: 'width: 45%' },
         { name: 'qty', label: '數量', align: 'right', field: 'qty', style: 'width: 10%' },
         { name: 'price', label: '價格', align: 'right', field: 'price', style: 'width: 20%' },
+        { name: 'inventory', label: '庫存', align: 'right', field: 'inventory', style: 'width: 10%' },
         {
           name: 'delete',
           label: '',

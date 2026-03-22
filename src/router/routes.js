@@ -16,6 +16,18 @@ const routes = [
       { path: '/config/processaudit', component: () => import('pages/config/processaudit.vue') },
       { path: '/config/processreturn', component: () => import('pages/config/processreturn.vue') },
       { path: '/config/changepassword', component: () => import('pages/config/changepassword.vue') },
+      { path: '/config/changepassword', component: () => import('pages/config/changepassword.vue') },
+      { path: '/config/newproduct', component: () => import('pages/config/newproduct.vue') },
+      { path: '/config/queryinventory', component: () => import('pages/config/queryinventory.vue') },
+      { path: '/config/printlabel', component: () => import('pages/config/printlabel.vue') },
+      { path: '/config/voided', component: () => import('pages/config/voided.vue') },
+      { path: '/config/itemsold', component: () => import('pages/config/itemsold.vue') },
+      { path: '/config/priceadj', component: () => import('pages/config/priceadj.vue') }
+
+
+
+
+
 
 
     ]

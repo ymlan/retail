@@ -138,12 +138,14 @@
 
                   <div class="col-6 q-pa-sm">
                     <div class="row">
-                      <div class="col-6"><q-btn class="full-width mybutton" label="現金" @click="cashPay"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡" @click="刷卡"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="現金" @click="cashPay" color="warning"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡" @click="刷卡" color="positive"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="悠遊卡" @click="yoyoPay"  style="background-color:#818cf8"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡補登" @click="刷卡補登" style="background-color:#6abf8d"></q-btn></div>
                       <div class="col-6"><q-btn class="full-width mybutton" label="Line Pay"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="載具" @click="carrierPop = true"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="統編" @click="setTaxid"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="全單折" @click="ticketDiscount"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="載具" @click="carrierPop = true" color="primary"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="統編" @click="setTaxid" style="background-color:#84cc16"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="全單折" @click="ticketDiscount" style="background-color: #fb7185;"></q-btn></div>
 
                     </div>
                   </div>
@@ -181,9 +183,9 @@
             <q-btn label="錢1" color="teal-6" round size="lg"  @click="cashDrawer(1)"></q-btn>
           </div>
 
-          <!--div class="q-mt-sm">
+          <div class="q-mt-sm">
             <q-btn label="退貨" :color="mode > 0 ? 'teal-6' : 'negative'" round size="lg"  @click="toggleReturn"></q-btn>
-          </div-->
+          </div>
       </div>
     </div>
 
@@ -214,6 +216,7 @@
       </q-card-section>
       <q-card-actions align="right">
         <q-btn label="取消" color="negative" @click="returnPOP = false;txid='' " />
+        <q-btn label="無單退" color="dark" @click="openReturn" />
         <q-btn label="確定" color="positive" @click="pickTicket" />
       </q-card-actions>
     </q-card>
@@ -241,6 +244,8 @@ import eInv3 from 'src/utils/einv3';
 import uint8ArrayToBase64 from 'src/utils/uint8ArrayToBase64';
 import fetchtkt from 'src/utils/fetchtkt'
 import date from 'src/utils/date'
+import returnHandler from 'src/utils/returnHandler';
+import printer from 'src/utils/printer';
 
 const store = saleStore();
 const {cart,mode} = storeToRefs(store);
@@ -259,6 +264,13 @@ const $q = useQuasar()
 const carrierPop = ref(false)
 const returnPOP = ref(false)
 const returnItems = ref([])
+var tkt = null;
+var processing = false;
+
+function openReturn() {
+  returnPOP.value = false;
+  mode.value = -1;
+}
 
 function toggleReturn() {
   if(mode.value == 1) {
@@ -266,15 +278,28 @@ function toggleReturn() {
     returnPOP.value = true;
   } else {
     mode.value = 1;
-    returnItems.value = [];
-    reset();
+    //returnItems.value = [];
+    //reset();
   }
 }
+
+// 計算退貨金額
 function onReturnItemClick(el) {
-  console.log(el);
+  let rtPrice = returnHandler.getReturnPrice(el);
+  console.log("onReturnItemClick", el);
+  console.log("rtPrice", rtPrice);
+  store.addItem({
+    upc: el.sku,
+    item: el.item,
+    price: rtPrice,
+    qty: el.qty,
+    cost: 0
+  },el.qty)
 }
+
+// 找舊的單子，來做退貨
 async function pickTicket() {
-  const tkt = await fetchtkt(date.getDN(txid.value),txid.value);
+   tkt = await fetchtkt(date.getDN(txid.value),txid.value);
       //console.log(tkt);
   if(tkt == null) {
     $q.dialog({
@@ -282,13 +307,17 @@ async function pickTicket() {
       message: "無法找到這張訂單"
     })
     txid.value =''
+    mode.value = -1;
+    returnPOP.value = false
     return;
   }
+
   txid.value = ''
   returnPOP.value = false
   mode.value = -1 // 退貨模式，銷售模式則 mode = 1
   console.log(tkt);
-  returnItems.value = tkt.orderContent;
+  returnItems.value = tkt.orderContent.filter(item => item.category !== 'payment' && item.category !== 'discount');
+  returnHandler.getBasePrice(tkt);
   // layout
 }
 
@@ -359,10 +388,19 @@ function fetchProduct () {
 }
 
 function setCarrier() {
+  const isValid = /^\/[0-9A-Z.+\-]{7}$/.test(carrier.value || '');
+  if (isValid) {
+    taxid.value = null
+    carrierPop.value = false
+    input.value = ''
 
-  taxid.value = null
-  carrierPop.value = false
-  input.value = ''
+  } else {
+    $q.dialog({
+      title: '載具格式錯誤',
+      message: '載具必須為 8 碼，第一碼必須為「/」，其餘字元限數字、大寫英文字母及 + - .'
+    })
+    carrier.value = ''
+  }
   setTimeout(focusBarcode,400);
 }
 
@@ -418,18 +456,23 @@ function globalKeyListener () {
 // payobj is the payment object
 async function settle(payobj = null) {
  //
+ if(processing) return;
+
+ processing = true;
  //console.log("settle 1", cart.value);
  if(payobj) store.addItem(payobj);
 //console.log("settle 2", cart.value);
  // 把 payobj 塞到 store 裡面，檢查 是否找零
- if(store.total <= 0){
+ if(store.total <= 0 && store.saleAmt > 0){
   cashDrawer(1);
   let tkt = await maketicket()
   if(taxid.value) tkt.taxid = taxid.value;
   if(carrier.value) tkt.carrier = carrier.value;
-  console.log("after maketkt: ",tkt);  // 檢查一下
+  //console.log("after maketkt: ",tkt);  // 檢查一下
   //if(store.total <= 0)
     tkt.change = Math.abs(store.total);
+    // P021 = N3C , P022= Taishin
+    if(payobj.upc == 'P02') tkt.pgtype = 'machine';
     //payobj.price -= store.total;
    // 補一下統編，載具
    // eInv3(tkt)
@@ -444,11 +487,17 @@ async function settle(payobj = null) {
      })
    }
 // 有發票要改到 eInv3
-window.ticket = tkt;
+  window.ticket = {...tkt};
   //txfinish(tkt);
   console.log("calling eInv3")
-eInv3(tkt);
+  eInv3({...tkt});
   setTimeout(focusBarcode,400);
+ } else if (store.total <= 0 && store.saleAmt <= 0) { // 退貨情境
+    cashDrawer(1);
+    let tkt = await maketicket();
+    window.ticket = {...tkt};
+    printer.printTicket({...tkt});
+    txfinish({...tkt});
  }
 
 }
@@ -485,7 +534,9 @@ function 刷卡() {
   const resp = window.NATIVE.tapcard(store.saleAmt,1);
   const payResult = JSON.parse(resp);
   if(payResult.resp == '0000') {
+
     settle(payobj);
+
   } else {
     $q.dialog({
       title: "刷卡失敗",
@@ -495,8 +546,41 @@ function 刷卡() {
 
 }
 
+function yoyoPay() {
+  let amount = Number(input.value);
+  if(amount == 0 || processing) return;
+  const payobj = {
+    upc: 'P03',
+    category: 'payment',
+    price: amount * -1,
+    item: '悠遊卡',
+    qty: 1,
+    cost: amount * -1
+  }
+
+  input.value = ''
+  settle(payobj);
+}
+
+function 刷卡補登() {
+  let amount = Number(input.value);
+  if(amount == 0 || processing) return;
+  const payobj = {
+    upc: 'P02',
+    category: 'payment',
+    price: amount * -1,
+    item: '刷卡',
+    qty: 1,
+    cost: amount * -1
+  }
+
+  input.value = ''
+  settle(payobj);
+}
+
 function cashPay() {
   let amount = Number(input.value);
+  if(amount == 0 || processing) return;
   const payobj = {
     upc: 'P01',
     category: 'payment',
@@ -505,7 +589,13 @@ function cashPay() {
     qty: 1,
     cost: amount * -1
   }
+
+  input.value = ''
   settle(payobj);
+}
+
+function 退貨退款 ()  {
+
 }
 
 function reset() {
@@ -515,6 +605,11 @@ function reset() {
   carrier.value = ''
   taxid.value = ''
   mode.value = 1;
+  returnItems.value = [];
+  returnHandler.basePrice = 0;
+  returnHandler.tktdiscount = 0;
+  setTimeout(() => { processing = false},800)
+
   focusBarcode();
 }
 

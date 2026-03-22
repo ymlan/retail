@@ -4,12 +4,14 @@ import axios from "axios";
 import printer from "src/utils/printer";
 import txFinish from "src/utils/txfinish";
 import eInv3Hash from "src/utils/einv3hash";
+import log from "src/utils/log";
 // import webusb from "src/utils/webusb";
 // import html2png from "src/utils/html2png";
 // import base64ToEscPos from "src/utils/img2pos"
 // import resizeBase64ImageToWidth from "src/utils/resizejpg"
 //export default function cropBase64JpegAsync(base64Jpeg, y1, y2) {
 import cropBase64JpegAsync from "src/utils/cropjpg";
+import emitter from './eventbus';
 
 const url0 = 'https://webtest.einvoice.com.tw/einv/openInvoice';
 const url02 = 'https://webtest.einvoice.com.tw/einv/getInvoiceB2CPDF';
@@ -44,6 +46,7 @@ var totalAmt;
 
 async function getPDF(invoice) {
   // use config for invoice after testing
+  // console.log("print invoice");
     const ts = createDateTime();
 
     var pdfObj = {
@@ -67,11 +70,11 @@ async function getPDF(invoice) {
       //
       axios.post('https://proxypost-7x43tb24ya-df.a.run.app/proxypost',{native:native,cut:cut,url: (window.fanyu.real) ? url12: url02,postobj:JSON.stringify(pdfObj)})
       .then(async resp => {
-
+//console.log("118",resp.data.respData.b2c_PDF);
        const jpgStr = await cropBase64JpegAsync(resp.data.respData.b2c_PDF,cut);
        const invimg = `<img src="${jpgStr}" style="width:110%;margin-left:auto;margin-right:auto"></img>`;
 
-       printer.printInvoice2(invimg,invTicket.txid);
+       await printer.printInvoice2(invimg,invTicket.txid);
        txFinish(invTicket);
         }).catch (e => {
           console.log(e);
@@ -123,7 +126,7 @@ invContent.forEach(o => {
              "unitprice": realunitprice, //o.price * 1 + (o.modifiers?[0].price || 0),
              "amount": realprice,
              "sequenceNumber": seq,
-             "description": o.item
+             "description": o.item || '一般商品'
             // "remark": ""
     });
     total += Math.floor(realunitprice * o.qty + 0.5);
@@ -135,6 +138,14 @@ invContent.forEach(o => {
 
 invTicket.invamount = total;
 //
+
+// 退貨後金額小於 0 不出發票
+if(total <= 0){
+  printer.printTicket(invTicket,invTicket.txid);
+  txFinish(invTicket);
+  return;
+}
+
   const ts = createDateTime();
 
     var reqObj = {
@@ -175,6 +186,7 @@ invTicket.invamount = total;
 
    if(!window.NATIVE) {
 //
+console.log("issue invoice");
         // axios.post('https://ipc.frogpos.app/proxypost',{url:(window.fanyu.real) ? url1:url0,postobj:JSON.stringify(reqObj)})
         axios.post('https://proxypost-7x43tb24ya-df.a.run.app/proxypost',{url:(window.fanyu.real) ? url1:url0,postobj:JSON.stringify(reqObj)})
         //axios.post('https://proxypost2-475188947026.asia-east1.run.app',{url:(window.fanyu.real) ? url1:url0,postobj:JSON.stringify(reqObj)})
@@ -207,7 +219,7 @@ invTicket.invamount = total;
       const headers = { "Content-type" :  "application/json"};
       const url = (window.fanyu.real) ? url1:url0 ;
       const postobj = JSON.stringify(reqObj)
-      console.log("eInv3, berfore proxypost",)
+      //console.log("eInv3, berfore proxypost",)
       const result = window.NATIVE.proxypost(url,postobj,JSON.stringify(headers));
       console.log("eInv3: result",result);
       const resObj = JSON.parse(result);
@@ -227,6 +239,13 @@ invTicket.invamount = total;
 
       } else {
         alert("回傳訊息：" + resObj.statusDesc);
+        log({
+          type: "einv3",
+          message: "回傳訊息：" + resObj.statusDesc,
+          ticket: invTicket
+        });
+        //emitter.emit('INVERROR',{msg:resObj.statusDesc});
+        txFinish(invTicket);
       }
 
    }

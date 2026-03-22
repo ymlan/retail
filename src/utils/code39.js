@@ -8,7 +8,7 @@ export default function code39(code) {
     format: 'CODE39',  // Code 39 format
     lineColor: '#000000',
     width:2,
-    height: 130,
+    height: 70,
     displayValue: false
   });
 

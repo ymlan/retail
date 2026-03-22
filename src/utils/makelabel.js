@@ -61,7 +61,8 @@ async function makeOneLabel(html, copies = 1, cb = null) {
     const encoder = new TextEncoder();
 
     // Encode the text commands
-    const sizeCommand = encoder.encode("SIZE 35 mm, 25 mm \r\n");
+    //const sizeCommand = encoder.encode("SIZE 35 mm, 25 mm \r\n");
+    const sizeCommand = encoder.encode("SIZE 40 mm, 30 mm \r\n");
     const clsCommand = encoder.encode("CLS\r\n");
     const bitmapCommand = encoder.encode(fullBMP);
     const printCommand = encoder.encode(`PRINT ${copies},1\r\n`);
@@ -91,9 +92,9 @@ async function makeOneLabel(html, copies = 1, cb = null) {
   });
 }
 
-export default async function makeLabel(label) {
+export default async function makeLabel(label,qty = 1) {
   //console.log(label);
-  const labelData = await makeOneLabel(label, 1);
+  const labelData = await makeOneLabel(label, qty);
   //console.log(labelData);
   return labelData;
 }

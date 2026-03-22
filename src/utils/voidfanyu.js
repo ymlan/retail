@@ -2,19 +2,6 @@ import eInv3Hash from "src/utils/einv3hash";
 import axios from "axios";
 import date from 'src/utils/date'
 import reverseTicket from "./reversetkt";
-//import { setDoc, doc, getDoc,updateDoc } from 'firebase/firestore';
-
-
-// function updateStatus(tkt) {
-//   const dn = tkt.d; //date.getDN(tkt.txid);
-//   const tRef = doc(window.firestore,`tickets/${window.store}/D${dn}/TX${tkt.txid}`);
-//   try {
-//     return updateDoc(tRef,{status:-1});
-//   } catch (e){
-//     console.log("updateStatus:",e);
-//   }
-
-// }
 
 export default function voidFanyu(theTkt,cb = null,$q=null) {
 
@@ -74,10 +61,10 @@ export default function voidFanyu(theTkt,cb = null,$q=null) {
         //alert("發票作廢成功 ！");
         // cb 應該是進行退款
         // reverseTkt, 要反向操作
-        reverseTicket(theTkt);
+        reverseTicket({...theTkt});
 
-       if(cb) cb(theTkt); // 退款處理
-            setTimeout(cb(),1000);
+       if(cb) //cb(theTkt); // 退款處理
+           setTimeout(cb({...theTkt}),1000);
 
       } else {
         console.log("voidinvoice:67",resp.data);

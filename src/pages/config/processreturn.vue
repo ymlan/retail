@@ -37,7 +37,7 @@
       title="退貨清單"
       :rows="items"
       :columns="columns"
-      row-key="sku"
+      row-key="upc"
       flat
       bordered
       :pagination="{ rowsPerPage: 20 }"
@@ -64,15 +64,16 @@ import { ref } from "vue";
 import { useQuasar } from "quasar";
 import * as XLSX from "xlsx";
 //import { db } from "boot/firebase";
-import { collection, getDocs, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc,getDoc,updateDoc } from "firebase/firestore";
 
 const $q = useQuasar();
 const items = ref([]);
 
 const columns = [
   { name: "supplier", label: "供應商", field: "supplier", align: "right" },
-  { name: "sku", label: "SKU / UPC", field: "sku", align: "left" },
+  { name: "upc", label: "SKU / UPC", field: "upc", align: "left" },
   { name: "item", label: "品名", field: "item", align: "left" },
+  { name: "cost", label: "成本價", field: "cost", align: "left" },
   { name: "returnQty", label: "退貨數量", field: "returnQty", align: "right" },
  // { name: "price", label: "單價", field: "price", align: "right" },
   //{ name: "reason", label: "退貨原因", field: "reason", align: "left" },
@@ -81,9 +82,10 @@ const columns = [
 
 // 盤點過帳
 const postReturn = async () => {
+  downloadExcel();
   try {
     for (const item of items.value) {
-      const docRef = doc(window.firestore, `stocks/${window.store}/items/${item.id}`)
+      const docRef = doc(window.firestore, `stocks/${window.store}/items/${item.upc}`)
       const stockItem = (await getDoc(docRef)).data();
       console.log(stockItem);
       stockItem.inventory -= item.returnQty;

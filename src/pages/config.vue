@@ -49,7 +49,11 @@ const settings = [
   { label: '退貨作業', icon: 'local_shipping', route: '/config/return' },
   { label: '盤點過帳', icon: 'assignment', route: '/config/processaudit' },
   { label: '退貨過帳', icon: 'local_shipping', route: '/config/processreturn' },
-  { label: '打印設定', icon: 'print', route: '/config/prtcfg' }
+  { label: '打印設定', icon: 'print', route: '/config/prtcfg' },
+  { label: '新品登錄', icon: 'rocket_launch', route: '/config/newproduct' },
+  { label: '列印標籤', icon: 'sell', route: '/config/printlabel' },
+  { label: '單品銷售', icon: 'local_shipping', route: '/config/itemsold' },
+  { label: '單品變價', icon: 'price_change', route: '/config/priceadj' }
   // { label: '接單開關', icon: 'toggle_on', route: '/config/onoff' },
 
 ]
@@ -106,8 +110,8 @@ onMounted(() => {
 <style scoped>
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 110px;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 80px;
   gap: 18px;
   padding: 12px 0;
   max-width: 500px;

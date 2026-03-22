@@ -22,7 +22,7 @@ export default function txFinish(tkt = null, cb = null) {
 // printer.printTicket(ticket here)
 //console.log("calling dbHandler");
 // 有發票時候要從 eInv3 那邊來印東西
-console.log("tktfinish", ticket);
+//console.log("tktfinish", ticket);
 // if(!ticket.reversed)
 //   printer.printTicket(ticket);
 

@@ -1,7 +1,7 @@
 <template>
   <q-page class="q-pa-md column">
-    <q-toolbar class="bg-grey-3 text-grey-9" style="height: 50px;">
-      <q-btn flat round icon="arrow_back" @click="$router.push('/config')" />
+    <q-toolbar class="bg-grey-3 text-grey-9" style="height: 50px;" >
+      <q-btn flat round icon="arrow_back" @click="$router.push('/config')" v-if="!isPortrait"/>
       <q-toolbar-title>庫存盤點</q-toolbar-title>
     </q-toolbar>
 
@@ -58,6 +58,15 @@
           @click="fetchProduct"
         />
     </div>
+    <div v-if="isPortrait">
+      <q-btn
+          label="退貨作業"
+          style="font-size:1.7em"
+          color="positive"
+          class="q-mt-lg col-3"
+          @click="$router.push('/config/return')"
+        />
+    </div>
   </q-page>
 </template>
 
@@ -73,6 +82,7 @@ const $q = useQuasar()
 const upc = ref('')
 const upcInput = ref(null)  // 取得 q-input 元件 ref
 const invField = ref(null)
+var isPortrait = ref(false);
 // 產品資料
 const product = ref({
   item: '',
@@ -93,6 +103,8 @@ function focusUPC () {
 // 頁面載入時先 focus
 onMounted(() => {
   focusUPC()
+  const portrait = window.matchMedia("(orientation: portrait)").matches;
+  isPortrait.value = portrait;
 })
 
 // 從 Firestore 調產品資料

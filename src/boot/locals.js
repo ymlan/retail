@@ -104,6 +104,7 @@ export default boot(async ({app}/* { app, router, ... } */) => {
               {
                 console.log("BTF+used",parts[2]);
                 if (typeof window !== 'undefined' && window.NATIVE && typeof window.NATIVE.btConnect === 'function') {
+                  console.log("do bt connect");
                   window.NATIVE.btConnect(parts[2]);
                 } else {
                   console.warn('NATIVE.btConnect is not available');

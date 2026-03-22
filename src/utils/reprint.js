@@ -35,7 +35,7 @@ export default function reprint(ticket,$q = null) {
   }
 
   if("carrier" in ticket){
-    printer.printTicket(ticket);
+    printer.printTicket(ticket,ticket.txid);
     return;
   }
 
@@ -73,7 +73,7 @@ export default function reprint(ticket,$q = null) {
         const invimg = `<img src="${jpgStr}" style="width:110%;margin-left:auto;margin-right:auto"></img>`;
         //console.log("invimg",invimg);
 
-            printer.printInvoice2(invimg);
+            printer.printInvoice2(invimg,ticket.txid);
 
 
       }).catch (e => {
