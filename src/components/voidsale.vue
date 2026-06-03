@@ -3,16 +3,17 @@
     <div class="text-h6 text-center text-primary"> 退貨作業:請輸入交易序號</div>
     <div class="row justify-center items-center">
 
-          <q-input v-model="txid"
+          <q-input
+v-model="txid"
 
           style="background: transparent; border: none; box-shadow: none; font-size:1.4em"
           class="no-underline q-pa-lg"
-          @keyup.enter = "doSearch"
           autofocus
           outlined
           placeholder="輸入交易序號"
-          clearable >
-        <template v-slot:prepend>
+          clearable
+          @keyup.enter = "doSearch" >
+        <template #prepend>
           <q-icon name="search" />
         </template>
       </q-input>
@@ -21,7 +22,7 @@
       <q-btn label="搜尋" color="primary" class="q-ma-sm" @click="doSearch"/>
    </div>
    <div>
-   <div class="text-h6 row justify-center items-center" v-if="theTkt != null">
+   <div v-if="theTkt != null" class="text-h6 row justify-center items-center">
 
     <table  style="min-width:360px">
       <caption>銷貨明細</caption>
@@ -38,7 +39,8 @@
    </div>
 </div>
   <div class="text-h6 row justify-center items-center q-pa-lg">
-        <q-btn label="確定進行退貨處理"
+        <q-btn
+label="確定進行退貨處理"
         style="font-size:1.4em;border-radius: 6px;"
         color="negative" @click="doVoid"></q-btn>
   </div>
@@ -52,82 +54,69 @@
             <span class="q-ml-lg  text-h4 text-bold" >請輸入退款密碼</span>
           </div>
           <div class="q-mt-lg">
-            <q-input v-model="random4"
+            <q-input
+v-model="random4"
                 style="background: transparent; border: none; box-shadow: none; font-size:2.0em"
                 class="no-underline q-pa-lg"
                 type="password" maxlength="4"
               autofocus />
           </div>
               <div class="centerrow q-mt-xs">
-                <q-btn label="確定" color = "positive" @click="validateRefund" size="lg"></q-btn>&nbsp;&nbsp;
+                <q-btn label="確定" color = "positive" size="lg" @click="validateRefund"></q-btn>&nbsp;&nbsp;
 
-                <q-btn label="取消" color = "negative" @click="random4='';randomOn=false" size="lg"></q-btn>
+                <q-btn label="取消" color = "negative" size="lg" @click="random4='';randomOn=false"></q-btn>
               </div>
       </div>
       </q-card>
     </q-dialog>
 </template>
 
-<script>
-import date from "src/utils/date";
-import fetchtkt from "src/utils/fetchtkt";
-import voidInvoice from "src/utils/voidinvoice";
-import reverseTicket from "src/utils/reversetkt";
-import intellarefund from "src/utils/intellarefund";
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useQuasar } from 'quasar'
+import date from 'src/utils/date'
+import fetchtkt from 'src/utils/fetchtkt'
+import voidInvoice from 'src/utils/voidfanyu'
+import reverseTicket from 'src/utils/reversetkt'
 
-export default {
-  // name: 'ComponentName',
-  setup () {
-    return {}
-  },
-  data: () => {
-    return {
-      txid: '',
-      theTkt : null,
-      random4 : '',
-      randomOn: false
-    }
-  },
-  methods: {
-    validateRefund() {
-      this.randomOn = false;
-      if(this.theTkt.invoice.randomNumber == this.random4.trim()){
-        voidInvoice(this.theTkt,reverseTicket);
-      } else {
-        window.locals.emitter.emit("ALERT",{message:"退款密碼不對 ！ 無法退款"});
+const $q = useQuasar()
 
-      }
+const txid = ref('')
+const theTkt = ref<any>(null)
+const random4 = ref('')
+const randomOn = ref(false)
 
-    },
-    async doSearch() {
-      //console.log(date.getDN(this.txid));
-      const tkt = await fetchtkt(date.getDN(this.txid),this.txid);
-      //console.log(tkt);
-      if(tkt == null) {
-        //alert('查無此單，請重新輸入');
-        window.locals.emitter.emit("ALERT",{message:"查無此單，請重新輸入"});
-        return;
-      }
-      if(tkt.status == -1) {
-        //alert('此單已經作廢，不必重新操作');
-        window.locals.emitter.emit("ALERT",{message:"此單已經作廢，不必重新操作"});
-        return;
-      }
-      this.theTkt = tkt;
-    },
+function alert(message: string) {
+  $q.dialog({ title: '提示', message })
+}
 
-    doVoid() {
-      if(this.theTkt == null){
-        //alert("請查明交易明細後才作廢交易");
-        window.locals.emitter.emit("ALERT",{message:"請查明交易明細後才作廢交易"});
-        return;
-      }
-     // alert(JSON.stringify(this.theTkt));
-     // console.log("theTkt",this.theTkt);
-      //intellarefund(this.theTkt);
-      this.randomOn = true;
-    }
+function validateRefund() {
+  randomOn.value = false
+  if (theTkt.value?.invoice?.randomNumber === random4.value.trim()) {
+    voidInvoice(theTkt.value, reverseTicket)
+  } else {
+    alert('退款密碼不對 ！ 無法退款')
   }
 }
-</script>
 
+async function doSearch() {
+  const tkt = await fetchtkt(date.getDN(txid.value), txid.value)
+  if (tkt == null) {
+    alert('查無此單，請重新輸入')
+    return
+  }
+  if (tkt.status == -1) {
+    alert('此單已經作廢，不必重新操作')
+    return
+  }
+  theTkt.value = tkt
+}
+
+function doVoid() {
+  if (theTkt.value == null) {
+    alert('請查明交易明細後才作廢交易')
+    return
+  }
+  randomOn.value = true
+}
+</script>

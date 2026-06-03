@@ -1,6 +1,6 @@
 import { boot } from 'quasar/wrappers'
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: "AIzaSyAs_-vl0wCndg5fPS2IQFEbVxIcRBRTn48",
@@ -14,15 +14,19 @@ const firebaseConfig = {
 };
 
 const firebaseApp = initializeApp(firebaseConfig)
-const firestore = getFirestore(firebaseApp)
-// "async" is optional;
-// more info on params: https://v2.quasar.dev/quasar-cli/boot-files
-export default boot(async ({app}/* { app, router, ... } */) => {
-  // something to do
+
+// 啟用持久化緩存 (Offline Persistence)
+// 這會解決「第一筆查詢慢」的問題，因為 SDK 會在背景維持暖機並利用本地磁碟空間緩存數據
+const firestore = initializeFirestore(firebaseApp, {
+  localCache: persistentLocalCache({
+    tabManager: persistentMultipleTabManager()
+  })
+})
+
+export default boot(async ({app}) => {
   app.config.globalProperties.$firebase = firebaseApp
   app.config.globalProperties.$firestore = firestore
   window.firestore = firestore
-
 })
 
 export { firebaseApp, firestore }

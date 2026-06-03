@@ -13,11 +13,16 @@
 </table>
 </template>
 
-<script>
-import { collection, query, where, getDocs } from "firebase/firestore";
-import date from "src/utils/date";
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { TicketService } from 'src/services/db'
+import { useConfigStore } from 'src/stores/config'
+import date from "src/utils/date"
 
-function formatDate(dateString) {
+const configStore = useConfigStore()
+const invData = ref([])
+
+function formatDate(dateString: string) {
   if (dateString.length !== 8 || isNaN(dateString)) {
     throw new Error("Invalid date string. Must be 8 numeric characters.");
   }
@@ -27,38 +32,19 @@ function formatDate(dateString) {
   return `${year}-${month}-${day}`;
 }
 
-export default {
-  // name: 'ComponentName',
-  setup () {
-    return {}
-  },
-  data: () => {
-    return {
-      invData: []
+onMounted(async () => {
+  const dn = date.getDN();
+  const tickets = await TicketService.queryByDate(dn);
+  tickets.forEach((data) => {
+    if (data.reversed) {
+      invData.value.push({
+        voidDate: date.d2Date(data.d),
+        invDate: formatDate(data.invoice.invDate),
+        invNo: data.invoice.invNo,
+        invAmt: data.invamount
+      });
     }
-  },
-  methods: {
-
-  },
-
-  mounted: async function() {
-     let dn = date.getDN();
-     let q = query(collection(window.firestore,`tickets/${window.store}/D${dn}`));
-     const querySnapshot = await getDocs(q);
-     querySnapshot.forEach((doc) => {
-      // doc.data() is never undefined for query doc snapshots
-      let data = doc.data();
-      if(data.reversed)
-          this.invData.push({
-            voidDate: date.d2Date(data.d),
-            invDate: formatDate(data.invoice.invDate),
-            invNo: data.invoice.invNo,
-            invAmt: data.invamount
-          });
-      // console.log(doc.id, " => ", doc.data());
-     });
-     //console.log(this.invData);
-  }
-}
+  });
+})
 </script>
 

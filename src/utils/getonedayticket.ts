@@ -1,14 +1,16 @@
 import { getDocs, collection } from 'firebase/firestore';
+import { firestore } from 'src/boot/firebase';
+import { useConfigStore } from 'src/stores/config';
 
 /**
  * 取得指定 collection 裡所有 document 的資料
- * @param {Firestore} db - Firebase Firestore 實例
- * @param {string} collectionPath - Collection 的路徑
+ * @param {string} d - 日期的數字 (YYYYMMDD)
  * @returns {Promise<Array<Object>>} - 回傳一個包含所有文件資料的陣列
  */
-export default async function getonedayticket(d) { // d 就是日期的數字
+export default async function getonedayticket(d) {
+  const configStore = useConfigStore();
   try {
-    const colRef = collection(window.firestore, `tickets/${window.store}/D${d}`);
+    const colRef = collection(firestore, `tickets/${configStore.store}/D${d}`);
     const snapshot = await getDocs(colRef);
     const docsArray = [];
 
@@ -18,10 +20,11 @@ export default async function getonedayticket(d) { // d 就是日期的數字
         ...doc.data()
       });
     });
-console.log("docsArray", docsArray.length);
+    
+    console.log(`Fetched ${docsArray.length} tickets for date ${d}`);
     return docsArray;
   } catch (error) {
-    console.error('Error fetching documents:', error);
+    console.error('Error fetching tickets:', error);
     return [];
   }
 }

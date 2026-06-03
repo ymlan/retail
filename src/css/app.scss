@@ -1,1 +1,87 @@
 // app global css in SCSS form
+
+:root {
+  --pos-header-bg: #2d5e9e;
+  --pos-sidebar-bg: #f5fafd;
+  --pos-button-primary: #7db1d6;
+  --pos-numpad-bg: #81c784;
+  --pos-cash-bg: #ffb74d;
+  --pos-card-bg: #81c784;
+  --pos-yoyo-bg: #7986cb;
+  --pos-manual-bg: #4db6ac;
+  --pos-linepay-bg: #a5d6a7;
+  --pos-carrier-bg: #1e88e5;
+  --pos-taxid-bg: #cddc39;
+  --pos-discount-bg: #ef5350;
+  --pos-action-query: #1976d2;
+  --pos-action-clear: #b71c1c;
+}
+
+.full-height {
+  height: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.pos-container {
+  padding-bottom: 12px;
+}
+
+.pos-card-shadow {
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  border-radius: 12px !important;
+}
+
+.pos-button {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  font-size: 1.3rem !important;
+  color: white !important;
+  text-shadow: 0px 1px 2px rgba(0,0,0,0.2);
+}
+
+/* 針對淺色背景按鈕改用深色文字以提升對比 */
+.numpad-button,
+.payment-button-cash,
+.payment-button-card,
+.payment-button-card-manual,
+.payment-button-linepay,
+.payment-button-taxid {
+  color: #2c3e50 !important;
+  text-shadow: none !important;
+}
+
+.pos-sidebar {
+  background-color: var(--pos-sidebar-bg) !important;
+  border: 2px solid #bed6e4;
+  border-radius: 12px;
+}
+
+.category-button {
+  background-color: var(--pos-button-primary) !important;
+  color: #1a3a5a !important;
+  text-shadow: none !important;
+}
+
+.numpad-button {
+  background-color: var(--pos-numpad-bg) !important;
+}
+
+.payment-button-cash { background-color: var(--pos-cash-bg) !important; }
+.payment-button-card { background-color: var(--pos-card-bg) !important; }
+.payment-button-yoyo { background-color: var(--pos-yoyo-bg) !important; }
+.payment-button-card-manual { background-color: var(--pos-manual-bg) !important; }
+.payment-button-linepay { background-color: var(--pos-linepay-bg) !important; }
+.payment-button-carrier { background-color: var(--pos-carrier-bg) !important; }
+.payment-button-taxid { background-color: var(--pos-taxid-bg) !important; }
+.payment-button-discount { background-color: var(--pos-discount-bg) !important; }
+
+.action-button-query { background-color: var(--pos-action-query) !important; }
+.action-button-clear { background-color: var(--pos-action-clear) !important; }
+
+.text-total {
+  color: var(--pos-discount-bg);
+  font-weight: 900;
+}

@@ -16,6 +16,7 @@ export default defineConfig((ctx) => {
       'i18n',
       'axios',
       'firebase',
+      'error-handler',
       'locals'
     ],
 

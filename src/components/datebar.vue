@@ -2,7 +2,7 @@
   <div class="q-pa-md q-gutter-md flex row items-center">
     <!-- Start Date Picker -->
     <q-input v-model="startDate" label="起始日期" outlined dense>
-      <template v-slot:append>
+      <template #append>
         <q-icon name="event" @click="openStartDatePicker" />
       </template>
       <q-popup-proxy ref="startPicker">
@@ -12,7 +12,7 @@
 
     <!-- End Date Picker -->
     <q-input v-model="endDate" label="終止日起" outlined dense>
-      <template v-slot:append>
+      <template #append>
         <q-icon name="event" @click="openEndDatePicker" />
       </template>
       <q-popup-proxy ref="endPicker">

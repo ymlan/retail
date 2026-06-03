@@ -4,10 +4,10 @@ export default function vatidcheck(taxid) {
   if(taxid.length != 8) return false;
 
   const factors = [1,2,1,2,1,2,4,1];
-  var valid = false;
+  const valid = false;
 
-  var checksum = 0;
-  for(var i=0; i < 8; i++) {
+  let checksum = 0;
+  for(let i=0; i < 8; i++) {
       checksum += Math.floor(taxid[i] * factors[i]/10) + (taxid[i] * factors[i])%10;
   }
 

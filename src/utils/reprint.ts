@@ -2,26 +2,26 @@ import axios from "axios";
 import printer from "src/utils/printer";
 import eInv3Hash from "src/utils/einv3hash";
 import cropBase64JpegAsync from "src/utils/cropjpg";
-//import generateQRCode from "./generateqrcode";
+import { APP_CONFIG } from 'src/config/app.config'
 
-const url0 = 'https://webtest.einvoice.com.tw/einv/openInvoice';
-const url02 = 'https://webtest.einvoice.com.tw/einv//getInvoiceB2CPDF';
+const url0 = APP_CONFIG.EINV_API_TEST_BASE + '/openInvoice';
+const url02 = APP_CONFIG.EINV_API_TEST_BASE + '//getInvoiceB2CPDF';
 
-const url1 = 'https://web.einvoice.com.tw/einv/openInvoice';
-const url12 = 'https://web.einvoice.com.tw/einv//getInvoiceB2CPDF';
+const url1 = APP_CONFIG.EINV_API_PROD_BASE + '/openInvoice';
+const url12 = APP_CONFIG.EINV_API_PROD_BASE + '//getInvoiceB2CPDF';
 
 const createDateTime = () => {
     const t = new Date();
     const y = t.getFullYear();
-    var m = t.getMonth() + 1;
+    let m = t.getMonth() + 1;
     if(m < 10) m = '0' + m;
-    var d = t.getDate();
+    let d = t.getDate();
     if(d < 10) d = '0' + d;
-    var h = t.getHours();
+    let h = t.getHours();
     if(h < 10) h = '0' + h;
-    var mm = t.getMinutes();
+    let mm = t.getMinutes();
     if(mm < 10) mm = '0' + mm;
-    var s = t.getSeconds();
+    let s = t.getSeconds();
     if(s < 10) s = '0' + s;
 
     return `${y}${m}${d}${h}${mm}${s}` ;
@@ -42,7 +42,7 @@ export default function reprint(ticket,$q = null) {
   // use config for invoice after testing
     const ts = createDateTime();
 
-    var pdfObj = {
+    const pdfObj = {
       "companyID": window.fanyu.taxid,
       "userID": window.fanyu.uid,
       "auth": btoa(window.fanyu.pwd),
@@ -60,7 +60,7 @@ export default function reprint(ticket,$q = null) {
     const cut = (ticket.taxid) ? 0 : 1;
     const native = (window.NATIVE) ? 1 : 0;
     //console.log("einv3: 62",pdfObj);
-   axios.post('https://proxypost-7x43tb24ya-df.a.run.app/proxypost',{native:native,cut:cut,url: (window.fanyu.real) ? url12: url02,postobj:JSON.stringify(pdfObj)})
+   axios.post(APP_CONFIG.EINV_OLD_PROXY_URL,{native:native,cut:cut,url: (window.fanyu.real) ? url12: url02,postobj:JSON.stringify(pdfObj)})
 
     //axios.post('https://ipc.frogpos.app/getinvoice2',{native:native,cut:cut,url: (window.fanyu.real) ? url12: url02,postobj:JSON.stringify(pdfObj)})
     .then(async resp => {

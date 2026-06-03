@@ -1,19 +1,19 @@
 
-let date = {
+const date = {
 
   // Order Number is the PGID
 getLocalTS: () => {
   const ts = new Date();
   const y = ts.getFullYear();
-  var m = ts.getMonth() + 1;
+  let m = ts.getMonth() + 1;
   if(m < 10) m = '0'+m;
-  var d = ts.getDate();
+  let d = ts.getDate();
   if(d < 10) d = '0' + d;
-  var h = ts.getHours();
+  let h = ts.getHours();
   if(h < 10) h = '0' + h;
-  var mm = ts.getMinutes();
+  let mm = ts.getMinutes();
   if(mm < 10) mm = '0' + mm;
-  var s = ts.getSeconds();
+  let s = ts.getSeconds();
   if(s < 10) s = '0' + s;
 
   const dt = `${y}${m}${d}`;
@@ -26,25 +26,25 @@ getLocalTS: () => {
   createDateTime: () => {
     const t = new Date();
     const y = t.getFullYear();
-    var m = t.getMonth() + 1;
+    let m = t.getMonth() + 1;
     if(m < 10) m = '0' + m;
-    var d = t.getDate();
+    let d = t.getDate();
     if(d < 10) d = '0' + d;
-    var h = t.getHours();
+    let h = t.getHours();
     if(h < 10) h = '0' + h;
-    var mm = t.getMinutes();
+    let mm = t.getMinutes();
     if(mm < 10) mm = '0' + mm;
-    var s = t.getSeconds();
+    let s = t.getSeconds();
     if(s < 10) s = '0' + s;
 
     return `${y}${m}${d}${h}${mm}${s}` ;
 
 },
 	d2Date: (d) => {
-		let y = 2000 + Math.floor(d / 1000);
+		const y = 2000 + Math.floor(d / 1000);
 		let m = Math.floor((d % 1000)/32);
 		if (m < 10 ) m = '0' + m;
-		let d0 =  ( (d %1000) % 32);
+		const d0 =  ( (d %1000) % 32);
 		if( d0 < 10) d = '0' + d0;
 
 		return `${y}-${m}-${d0}`;
@@ -62,9 +62,9 @@ getLocalTS: () => {
     else
       d = new Date(d*1);
 
-		let y = d.getFullYear();
-		let m = d.getMonth() + 1;
-		let dd = d.getDate();
+		const y = d.getFullYear();
+		const m = d.getMonth() + 1;
+		const dd = d.getDate();
 
 		return this.getD(y,m,dd);
 	},
@@ -74,7 +74,7 @@ getLocalTS: () => {
 		if((typeof d) == "object")
 			return d.getMonth() + 1;
 
-		let theDate = d ? new Date(d) : new Date();
+		const theDate = d ? new Date(d) : new Date();
 		return theDate.getMonth() + 1;
 	},
 
@@ -83,7 +83,7 @@ getLocalTS: () => {
 		if((typeof d) == "object")
 			return d.getDate();
 
-		let theDate = d ? new Date(d) : new Date();
+		const theDate = d ? new Date(d) : new Date();
 
 		return theDate.getDate();
 
@@ -93,7 +93,7 @@ getLocalTS: () => {
 		if((typeof d) == "object")
 			return d.getFullYear();
 
-		let theDate = d ? new Date(d) : new Date();
+		const theDate = d ? new Date(d) : new Date();
 		return theDate.getFullYear();
 	},
 
@@ -110,7 +110,7 @@ getLocalTS: () => {
 		if((typeof d) == "object")
 			return d.getMinutes();
 
-		let theDate = d ? new Date(d) : new Date();
+		const theDate = d ? new Date(d) : new Date();
 		return theDate.getMinutes();
 	},
 
@@ -119,12 +119,12 @@ getLocalTS: () => {
 		if((typeof d) == "object")
 			return d.getSeconds();
 
-		let theDate = d ? new Date(d) : new Date();
+		const theDate = d ? new Date(d) : new Date();
 		return theDate.getSeconds();
 	},
 
 	getTimestamp: (ts = null) => {
-		let d = new Date(ts);
+		const d = new Date(ts);
 
 		let h = d.getHours();
 		if (h < 10) h = "0" + h;
@@ -140,8 +140,8 @@ getLocalTS: () => {
 	},
 
 	ts2Date: function(ts) {
-		let d = new Date(ts);
-		let dn = this.getDN(d);
+		const d = new Date(ts);
+		const dn = this.getDN(d);
 		return this.d2Date(dn);
 	},
 
@@ -154,6 +154,12 @@ getLocalTS: () => {
 };
 
 export {date as default};
+
+export function createDateTime() {
+  const t = new Date();
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}`;
+}
 
 /*
 private void sendCreditCardTransaction() {  // 信用卡交易

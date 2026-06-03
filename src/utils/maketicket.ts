@@ -4,17 +4,17 @@ import { saleStore } from 'src/stores/sales';
 import { storeToRefs } from 'pinia';
 
 const store = saleStore();
-let {cart} = storeToRefs(store);
+const {cart} = storeToRefs(store);
 
 
 export default async function maketicket() {
 
-      let sequence = await seq()
-      let txid = (new Date()).getTime()
+      const sequence = await seq()
+      const txid = (new Date()).getTime()
       console.log("maketicket", cart.value);
-      let ticket = {
+      const ticket = {
           seq: sequence,
-          orderContent : [...cart.value],
+          orderContent : JSON.parse(JSON.stringify(cart.value)),
           txid: txid,
           saleAmt: store.saleAmt, // 這個要扣掉 payment， 這時候 payobj 已經塞進來
           d: date.getDN(),

@@ -2,6 +2,7 @@
   <div>
     <datebar @datepicked="doQuery"/>
     <q-table
+      v-model:pagination="pagination"
       style="height:600px;"
       :rows="invData"
       :columns="columns"
@@ -10,23 +11,22 @@
       dense
       hide-bottom
       virtual-scroll
-      v-model:pagination="pagination"
       :rows-per-page-options="[0]"
     >
 
-      <template v-slot:body-cell-invamount="props">
+      <template #body-cell-invamount="props">
         <q-td :props="props" align="right">
           {{ props.row.invamount }}<span v-if="props.row.status==-1" class="text-red">(已作廢)</span>
         </q-td>
       </template>
 
-      <template v-slot:body-cell-actions="props">
+      <template #body-cell-actions="props">
         <q-td align="center">
           <q-btn
             dense
             color="primary"
-            @click="reprint(props.row.seq)"
             label="補印"
+            @click="reprint(props.row.seq)"
           />
         </q-td>
       </template>
@@ -35,7 +35,8 @@
   </div>
 
   <q-dialog v-model="counting">
-    <q-card class="row flex flex-center items-center justify-center"
+    <q-card
+class="row flex flex-center items-center justify-center"
       style="border-radius:16px;height: 320px; width: 480px;">
       <q-spinner
         color="primary"
@@ -46,13 +47,15 @@
   </q-dialog>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
-import { collection, query, where, getDocs } from "firebase/firestore"
+<script setup lang="ts">
+import { ref } from 'vue'
+import { TicketService } from 'src/services/db'
+import { useConfigStore } from 'src/stores/config'
 import date from "src/utils/date"
-import datebar from "src/components/datebar.vue"
-import reprint from "src/utils/reprint"
+import datebar from "src/components/DateBar.vue"
+import reprintTkt from "src/utils/reprint"
 
+const configStore = useConfigStore()
 const columns = [
   {
     name: "invdate",
@@ -76,12 +79,10 @@ const pagination = ref({
   rowsPerPage: 0
 })
 
-const _getOne = async (dn) => {
-  const q = query(collection(window.firestore, `tickets/${window.store}/D${dn}`))
-  const querySnapshot = await getDocs(q)
-  querySnapshot.forEach((doc) => {
-    const data = doc.data()
-    if(!data.reversed) {
+const _getOne = async (dn: number) => {
+  const tickets = await TicketService.queryByDate(dn)
+  tickets.forEach((data) => {
+    if (!data.reversed) {
       invData.value.push(data)
     }
   })
@@ -104,7 +105,7 @@ const reprint = (seq) => {
   console.log("found: " + found)
   console.log(invData.value[found])
   if(found !== -1) {
-    reprint(invData.value[found])
+    reprintTkt(invData.value[found])
   }
 }
 

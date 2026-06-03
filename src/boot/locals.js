@@ -1,13 +1,20 @@
+/* global IminPrinter */
+/* eslint-disable no-case-declarations */
 import { boot } from 'quasar/wrappers'
 import mitt from 'mitt'
 import pqueueHandler from 'src/utils/pqueuehandler';
 import emitter from 'src/utils/eventbus';
+import { useConfigStore } from 'src/stores/config';
 
 // "async" is optional;
 // more info on params: https://v2.quasar.dev/quasar-cli/boot-files
 export default boot(async ({app}/* { app, router, ... } */) => {
   // something to do
-//
+  const configStore = useConfigStore();
+  if (configStore.store) {
+    configStore.startItemsSync();
+  }
+
  // const emitter = mitt();
 
 
@@ -167,9 +174,6 @@ export default boot(async ({app}/* { app, router, ... } */) => {
 
   app.config.globalProperties.$locals = window.locals;
 
-
-  window.pqueue = [];
-  window.usbp = null;
 })
 
 

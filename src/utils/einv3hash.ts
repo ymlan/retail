@@ -8,10 +8,10 @@ const toHexString = (bytes) =>
   bytes.reduce((str, byte) => str + byte.toString(16).padStart(2, '0'), '');
   
 export default function eInv3Hash(key,data) {
-    var hash = sha256.hmac.create(key);
+    const hash = sha256.hmac.create(key);
     hash.update(data);
-    var a = hash.hex();
-    var str = String.fromCharCode.apply(null, new Uint8Array(fromHexString(a)));
+    const a = hash.hex();
+    const str = String.fromCharCode.apply(null, new Uint8Array(fromHexString(a)));
    // console.log("atob",btoa(str));
     return btoa(str);
 }

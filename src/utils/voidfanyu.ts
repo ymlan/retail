@@ -1,25 +1,30 @@
 import eInv3Hash from "src/utils/einv3hash";
 import axios from "axios";
-import date from 'src/utils/date'
 import reverseTicket from "./reversetkt";
+import { APP_CONFIG } from 'src/config/app.config'
+import type { QVueGlobals } from 'quasar'
+import type { Ticket } from 'src/types/ticket'
 
-export default function voidFanyu(theTkt,cb = null,$q=null) {
+type VoidCallback = (ticket: Ticket) => void
+type QuasarUi = Pick<QVueGlobals, 'dialog'>
 
-  const url0 = 'https://webtest.einvoice.com.tw/einv/cancelInvoice';
-  const url1 = 'https://web.einvoice.com.tw/einv/cancelInvoice';
+export default function voidFanyu(theTkt: Ticket, cb: VoidCallback | null = null, $q: QuasarUi | null = null) {
+
+  const url0 = APP_CONFIG.EINV_API_TEST_BASE + '/cancelInvoice';
+  const url1 = APP_CONFIG.EINV_API_PROD_BASE + '/cancelInvoice';
 
   const createDateTime = () => {
       const t = new Date();
       const y = t.getFullYear();
-      var m = t.getMonth() + 1;
+      let m: string | number = t.getMonth() + 1;
       if(m < 10) m = '0' + m;
-      var d = t.getDate();
+      let d: string | number = t.getDate();
       if(d < 10) d = '0' + d;
-      var h = t.getHours();
+      let h: string | number = t.getHours();
       if(h < 10) h = '0' + h;
-      var mm = t.getMinutes();
+      let mm: string | number = t.getMinutes();
       if(mm < 10) mm = '0' + mm;
-      var s = t.getSeconds();
+      let s: string | number = t.getSeconds();
       if(s < 10) s = '0' + s;
 
       return `${y}${m}${d}${h}${mm}${s}` ;
@@ -28,7 +33,10 @@ export default function voidFanyu(theTkt,cb = null,$q=null) {
 
   const ts = createDateTime();
 
-  var reqObj = {
+  if (!window.fanyu) throw new Error('Missing e-invoice config')
+  if (!theTkt.invoice) throw new Error('Missing invoice data')
+
+  const reqObj = {
     "companyID": window.fanyu.taxid,
     "userID": window.fanyu.uid,
     "auth": btoa(window.fanyu.pwd),
@@ -44,9 +52,8 @@ export default function voidFanyu(theTkt,cb = null,$q=null) {
         "cancelReason" : "POS客戶退貨重開發票"
       }
     }
-    if(reqObj.reqData.taxid == null) reqObj.reqData.taxid = '00000000';
     console.log("calling void api for voidfanyu");
-    axios.post('https://proxypost-7x43tb24ya-df.a.run.app/proxypost',{url: (window.fanyu.real) ? url1: url0,postobj:JSON.stringify(reqObj)})
+    axios.post(APP_CONFIG.EINV_OLD_PROXY_URL,{url: (window.fanyu.real) ? url1: url0,postobj:JSON.stringify(reqObj)})
       .then(async resp => {
       if(resp.data.statusCode == '0'){
         // 注銷成功
@@ -63,8 +70,9 @@ export default function voidFanyu(theTkt,cb = null,$q=null) {
         // reverseTkt, 要反向操作
         reverseTicket({...theTkt});
 
-       if(cb) //cb(theTkt); // 退款處理
-           setTimeout(cb({...theTkt}),1000);
+       if(cb) {
+           setTimeout(() => cb({...theTkt}),1000);
+       }
 
       } else {
         console.log("voidinvoice:67",resp.data);

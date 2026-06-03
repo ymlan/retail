@@ -55,7 +55,7 @@
         style="border: 1px solid #ccc;"
       >
         <!-- 中間 (30%) -->
-        <div style="height: 98%; overflow-y: auto;" v-if="mode == -1">
+        <div v-if="mode == -1" style="height: 98%; overflow-y: auto;">
           <q-list>
             <q-item
               v-for="(el, index) in returnItems"
@@ -80,7 +80,8 @@
       <div class="column full-height">
 
         <!-- 上方色塊 61.8% 購物車區-->
-        <div class="bg-teal-4 flex flex-center text-white"
+        <div
+class="bg-teal-4 flex flex-center text-white"
              style="height: 50%;">
          <div class="full-width" style="height:90%;">
           <cartview @pricechange="pricechange" @qtychange="qtychange" @focus="focusBarcode"/>
@@ -94,7 +95,8 @@
         </div>
 
         <!-- 下方色塊 38.2% 功能區 -->
-        <div class="bg-green-4  text-white column"
+        <div
+class="bg-green-4  text-white column"
              style="height: 50%;">
 
           <div style="height:100%">
@@ -138,14 +140,14 @@
 
                   <div class="col-6 q-pa-sm">
                     <div class="row">
-                      <div class="col-6"><q-btn class="full-width mybutton" label="現金" @click="cashPay" color="warning"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡" @click="刷卡" color="positive"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="悠遊卡" @click="yoyoPay"  style="background-color:#818cf8"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡補登" @click="刷卡補登" style="background-color:#6abf8d"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="現金" color="warning" @click="cashPay"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡" color="positive" @click="刷卡"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="悠遊卡" style="background-color:#818cf8"  @click="yoyoPay"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="刷卡補登" style="background-color:#6abf8d" @click="刷卡補登"></q-btn></div>
                       <div class="col-6"><q-btn class="full-width mybutton" label="Line Pay"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="載具" @click="carrierPop = true" color="primary"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="統編" @click="setTaxid" style="background-color:#84cc16"></q-btn></div>
-                      <div class="col-6"><q-btn class="full-width mybutton" label="全單折" @click="ticketDiscount" style="background-color: #fb7185;"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="載具" color="primary" @click="carrierPop = true"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="統編" style="background-color:#84cc16" @click="setTaxid"></q-btn></div>
+                      <div class="col-6"><q-btn class="full-width mybutton" label="全單折" style="background-color: #fb7185;" @click="ticketDiscount"></q-btn></div>
 
                     </div>
                   </div>
@@ -155,11 +157,11 @@
               <div class="row">
                   <div class="col-6" >
                     <q-input
-                      v-model="barcode"
                       ref="barcodeInput"
-                      @keyup.enter="fetchProduct"
+                      v-model="barcode"
                       label="請掃描商品條碼"
                       dense
+                      @keyup.enter="fetchProduct"
                     />
                   </div>
                   <div class="col-4"><q-btn label="查詢" class="full-width" color="primary" @click="lookup"></q-btn></div>
@@ -196,7 +198,7 @@
         <div class="text-h6">請掃碼載具條碼或是手動輸入！ </div>
       </q-card-section>
       <q-card-section>
-        <q-input v-model="carrier" label="載具條碼" autofocus @keyup.enter = "setCarrier()" style="font-size:2em"/>
+        <q-input v-model="carrier" label="載具條碼" autofocus style="font-size:2em" @keyup.enter = "setCarrier()"/>
       </q-card-section>
       <q-card-actions align="right">
         <q-btn label="取消" color="negative" @click="carrierPop = false" />
@@ -212,7 +214,7 @@
         <div class="text-h6">請掃碼交易序號或是手動輸入！ </div>
       </q-card-section>
       <q-card-section>
-        <q-input v-model="txid" label="交易序號" autofocus @keyup.enter = "pickTicket" style="font-size:2em"/>
+        <q-input v-model="txid" label="交易序號" autofocus style="font-size:2em" @keyup.enter = "pickTicket"/>
       </q-card-section>
       <q-card-actions align="right">
         <q-btn label="取消" color="negative" @click="returnPOP = false;txid='' " />
@@ -388,7 +390,7 @@ function fetchProduct () {
 }
 
 function setCarrier() {
-  const isValid = /^\/[0-9A-Z.+\-]{7}$/.test(carrier.value || '');
+  const isValid = /^\/[0-9A-Z.+-]{7}$/.test(carrier.value || '');
   if (isValid) {
     taxid.value = null
     carrierPop.value = false
