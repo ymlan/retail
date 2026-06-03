@@ -1,0 +1,273 @@
+<template>
+  <q-page padding>
+    <div class="q-pa-md">
+      <h4 class="q-mb-md">Stock Audit</h4>
+
+      <!-- File Upload Section -->
+      <q-card class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 q-mb-md">Upload Excel File</div>
+
+          <div class="row q-gutter-md items-center">
+            <div class="col-auto">
+              <q-file
+                v-model="selectedFile"
+                label="Choose Excel file (.xlsx)"
+                accept=".xlsx,.xls"
+                outlined
+                style="min-width: 250px"
+                @update:model-value="onFileSelected"
+              >
+                <template #prepend>
+                  <q-icon name="attach_file" />
+                </template>
+              </q-file>
+            </div>
+
+            <div class="col-auto">
+              <q-btn
+                color="primary"
+                icon="upload"
+                label="Load File"
+                :disable="!selectedFile"
+                :loading="isProcessing"
+                @click="processExcelFile"
+              />
+            </div>
+          </div>
+
+          <div v-if="selectedFile" class="q-mt-sm text-caption text-grey-6">
+            Selected: {{ selectedFile.name }}
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <!-- Error Message -->
+      <q-banner v-if="errorMessage" class="bg-negative text-white q-mb-md">
+        <template #avatar>
+          <q-icon name="error" />
+        </template>
+        {{ errorMessage }}
+      </q-banner>
+
+      <!-- Excel Content Display -->
+      <q-card v-if="excelData.length > 0">
+        <q-card-section>
+          <div class="text-h6 q-mb-md">Excel Content</div>
+
+          <div class="q-mb-md">
+            <q-chip color="info" text-color="white" icon="info">
+              {{ excelData.length }} rows loaded
+            </q-chip>
+            <q-chip v-if="headers.length > 0" color="secondary" text-color="white" icon="table_chart">
+              {{ headers.length }} columns
+            </q-chip>
+          </div>
+
+          <!-- Data Table -->
+          <div class="table-container">
+            <q-table
+              :rows="excelData"
+              :columns="tableColumns"
+              row-key="index"
+              :rows-per-page-options="[10, 25, 50, 100]"
+              :pagination="{ rowsPerPage: 25 }"
+              flat
+              bordered
+              class="excel-table"
+            >
+              <template #body-cell="props">
+                <q-td :props="props">
+                  <div class="cell-content">
+                    {{ props.value }}
+                  </div>
+                </q-td>
+              </template>
+            </q-table>
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <!-- Empty State -->
+      <q-card v-else-if="!isProcessing && !errorMessage">
+        <q-card-section class="text-center q-pa-xl">
+          <q-icon name="table_chart" size="4rem" color="grey-5" class="q-mb-md" />
+          <div class="text-h6 text-grey-6">No data loaded</div>
+          <div class="text-caption text-grey-5">Upload an Excel file to view its content</div>
+        </q-card-section>
+      </q-card>
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import * as XLSX from 'xlsx'
+import { useQuasar } from 'quasar'
+
+
+import { useConfigStore } from 'src/stores/config.js'
+import { ItemService } from 'src/services/db'
+
+
+// Quasar composable
+const $q = useQuasar()
+const configStore = useConfigStore()
+
+// Reactive data
+const selectedFile = ref(null)
+const excelData = ref([])
+const headers = ref([])
+const isProcessing = ref(false)
+const errorMessage = ref('')
+
+// Computed properties
+const tableColumns = computed(() => {
+  if (headers.value.length === 0) return []
+
+  return headers.value.map((header, index) => ({
+    name: `col_${index}`,
+    label: header || `Column ${index + 1}`,
+    field: `col_${index}`,
+    align: 'left',
+    sortable: true
+  }))
+})
+
+// Methods
+const onFileSelected = (file) => {
+  if (file) {
+    // Reset previous data
+    excelData.value = []
+    headers.value = []
+    errorMessage.value = ''
+
+    // Validate file type
+    const validTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+      'application/vnd.ms-excel' // .xls
+    ]
+
+    if (!validTypes.includes(file.type) && !file.name.match(/\.(xlsx|xls)$/i)) {
+      errorMessage.value = 'Please select a valid Excel file (.xlsx or .xls)'
+      selectedFile.value = null
+      return
+    }
+  }
+}
+
+const processExcelFile = async () => {
+  if (!selectedFile.value) {
+    // $q.notify({
+    //   type: 'negative',
+    //   message: 'Please select a file first'
+    // })
+    return
+  }
+
+  isProcessing.value = true
+  errorMessage.value = ''
+
+  try {
+    const file = selectedFile.value
+    const data = await readFileAsArrayBuffer(file)
+    const workbook = XLSX.read(data, { type: 'array' })
+
+    // Get the first worksheet
+    const firstSheetName = workbook.SheetNames[0]
+    const worksheet = workbook.Sheets[firstSheetName]
+
+    // Convert to JSON
+    const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+      header: 1, // Use array format
+      defval: '' // Default value for empty cells
+    })
+
+    if (jsonData.length === 0) {
+      errorMessage.value = 'The Excel file appears to be empty'
+      return
+    }
+
+    // Extract headers (first row)
+    headers.value = jsonData[0] || []
+
+    // Extract data rows (skip header row)
+    const dataRows = jsonData.slice(1)
+
+    const writePromises = dataRows
+      .map((row) => {
+        const upc = String(row[1])
+        if (!upc) return null
+        return ItemService.upsert(upc, {
+          upc,
+          supplier: String(row[0] || ''),
+          item: String(row[2] || ''),
+          stock: 0,
+          sold: 0,
+          inventory: row[5],
+          cost: row[6],
+          price: row[7],
+        })
+      })
+      .filter(Boolean) as Promise<void>[]
+
+    await Promise.all(writePromises)
+
+    // Convert to table format
+    excelData.value = dataRows.map((row, index) => {
+      const rowData = { index: index + 1 }
+      headers.value.forEach((header, colIndex) => {
+        rowData[`col_${colIndex}`] = row[colIndex] || ''
+      })
+      return rowData
+    })
+
+    $q.notify({
+      type: 'positive',
+      message: `Successfully loaded ${excelData.value.length} rows from Excel file`
+    })
+  } catch (error) {
+    console.error('Error processing Excel file:', error)
+    errorMessage.value = `Error reading Excel file: ${error.message}`
+    // $q.notify({
+    //   type: 'negative',
+    //   message: 'Failed to process Excel file'
+    // })
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+const readFileAsArrayBuffer = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (e) => resolve(e.target.result)
+    reader.onerror = (e) => reject(new Error('Failed to read file'))
+    reader.readAsArrayBuffer(file)
+  })
+}
+</script>
+
+<style scoped>
+.table-container {
+  max-height: 600px;
+  overflow: auto;
+}
+
+.excel-table {
+  min-width: 100%;
+}
+
+.cell-content {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-content:hover {
+  overflow: visible;
+  white-space: normal;
+  word-break: break-word;
+}
+</style>
